@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insight Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Shown until the session check finishes -->
+  <div id="boot" class="boot">Loading…</div>
+
+  <!-- Sign-in screen -->
+  <section id="signin" class="signin" hidden>
+    <div class="signin-card">
+      <div class="brand-mark">IB</div>
+      <h1>Insight Bank</h1>
+      <p class="muted">Sign in to your research, insights and portfolio.</p>
+      <form id="signin-form" novalidate>
+        <label for="signin-email">Email</label>
+        <input id="signin-email" type="email" autocomplete="username" required />
+        <label for="signin-password">Password</label>
+        <input id="signin-password" type="password" autocomplete="current-password" required />
+        <p id="signin-error" class="alert alert-error" role="alert" hidden></p>
+        <button id="signin-btn" type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Signed-in app -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <a href="#home" class="brand"><span class="brand-mark sm">IB</span> Insight Bank</a>
+      <nav id="nav" class="nav" aria-label="Main"></nav>
+      <div class="user">
+        <span id="role-badge" class="role-badge"></span>
+        <button id="signout-btn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+      </div>
+    </header>
+    <main id="view" class="container"></main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
