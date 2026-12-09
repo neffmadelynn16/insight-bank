@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insight Bank: a case study | Madelyn Neff</title>
+  <meta name="description" content="How I designed and built a PostgreSQL database and web app that keeps advertising strategy research, insights and portfolio work in one place.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="case-study.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Case study · Database design and web app</p>
+    <h1>Insight Bank</h1>
+    <p class="lede">A database and web app that keeps my advertising strategy research, the insights I build from it, and my finished work in one place, so strong insights get reused instead of forgotten and my work is ready to show.</p>
+
+    <dl class="facts">
+      <div><dt>My role</dt><dd>Sole designer and developer: domain analysis, data model, SQL, app requirements, analysis</dd></div>
+      <div><dt>Tools</dt><dd>PostgreSQL on Supabase, Supabase Auth, Claude Code (AI coding assistant), HTML/CSS/JavaScript, GitHub Pages, Python in Google Colab</dd></div>
+      <div><dt>Timeline</dt><dd>Fall 2026, IS 302: Intro to Databases, BYU</dd></div>
+    </dl>
+
+    <p class="cta">
+      <a class="btn" href="https://neffmadelynn16.github.io/insight-bank/">Open the live app</a>
+      <a class="btn btn-ghost" href="https://github.com/neffmadelynn16/insight-bank">View the source on GitHub</a>
+    </p>
+    <p class="note">The app needs a login. Recruiters and visitors see the Portfolio; the research side is private to me.</p>
+  </div>
+</header>
+
+<nav class="toc wrap" aria-label="Sections">
+  <a href="#problem">The problem</a>
+  <a href="#design">Analysis and design</a>
+  <a href="#solution">The solution</a>
+  <a href="#insights">Insights</a>
+  <a href="#reflection">Reflection</a>
+</nav>
+
+<main class="wrap">
+
+<!-- ============================================================ -->
+<section id="problem">
+  <h2>The problem</h2>
+
+  <p>I'm an advertising strategy student. A strategist, or account planner, finds the human truth an ad campaign is built on. That truth is called an <strong>insight</strong>: a short statement about an audience, usually built on a tension, such as <em>"Gen Z runners want to move, but not to be measured."</em></p>
+
+  <p>Insights come from research. Mine lives in long research docs that mix Reddit threads, articles, industry reports, and my own surveys and interviews. Across internships, classes and case competitions I've written a lot of insights, but each one stayed inside the project it was written for.</p>
+
+  <h3>Who uses it</h3>
+  <table class="data">
+    <thead><tr><th>User</th><th>Who</th><th>What they do</th><th>What they can see</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Strategist</strong></td><td>Me, the owner</td><td>Log research and findings, write insights and link their evidence, record which projects used each insight, review results</td><td>Everything</td></tr>
+      <tr><td><strong>Viewer</strong></td><td>Recruiters, hiring managers, professors</td><td>Browse my case studies and the work samples behind them</td><td>Only the portfolio. Not my research, insights or teammates' contact details</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Pain points</h3>
+  <ul class="pains">
+    <li><strong>Research is trapped in long docs.</strong> Finding one stat or quote from an old project means rereading a whole document.</li>
+    <li><strong>Insights stay locked in one project.</strong> When a project ends, its insights are forgotten, including strong ones that weren't used and could work somewhere else.</li>
+    <li><strong>Evidence gets separated from the insight.</strong> A deck shows the insight, but not the findings behind it, or the one that contradicted it.</li>
+    <li><strong>My work is scattered.</strong> Mockups, briefs and decks sit in different internship, class and personal folders, with no portfolio to show them.</li>
+    <li><strong>Results aren't connected to the work.</strong> Numbers for the posts I published live only in the social apps, so I can't see which platforms or formats perform best.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="design">
+  <h2>Analysis and design</h2>
+
+  <p>The system follows the path my work actually takes. <strong>Research docs</strong> contain <strong>findings</strong>. Findings become <strong>evidence</strong> for <strong>insights</strong>, each about one <strong>audience</strong>. Insights are considered for <strong>projects</strong>, which happen in an internship, a course or a competition (or on my own). Projects produce <strong>work samples</strong> (ad mockups, and briefs or decks), and <strong>case studies</strong> draw on those work samples for my portfolio.</p>
+
+  <figure class="wide">
+    <a href="img/class-diagram.png"><img src="img/class-diagram.png" alt="UML domain class diagram with 16 classes in three color groups: projects and where they happen (Internship, Course, Competition, Project, Teammate, ProjectRole), the insight bank (Audience, Insight, Evidence, Finding, ResearchDoc, InsightUse), and the portfolio (Case Study, WorkSample, AdMockUp, BriefOrDeck)."></a>
+    <figcaption>Domain class diagram: 16 classes, including 3 association classes and a generalization. Colors group the classes into projects, the insight bank and the portfolio. Click to enlarge.</figcaption>
+  </figure>
+
+  <h3>Key design decisions</h3>
+  <div class="decisions">
+    <div class="decision">
+      <h4>Insights are the center</h4>
+      <p>Insights connect research to projects: they use findings as evidence, and projects use insights. That's what makes the bank reusable across projects instead of locked inside one.</p>
+    </div>
+    <div class="decision">
+      <h4>Evidence is an association class</h4>
+      <p>The same finding can support one insight and contradict another, so <em>stance</em> and <em>strength</em> belong to the insight–finding pair, not to either one alone.</p>
+    </div>
+    <div class="decision">
+      <h4>InsightUse lets insights travel</h4>
+      <p>Whether an insight was used, and why, depends on the project. Storing that per insight–project pair means one insight can drive one project, be passed over in another, and be reused a year later.</p>
+    </div>
+    <div class="decision">
+      <h4>No redundant paths</h4>
+      <p>Research docs don't link straight to projects, and case studies don't link straight to projects. Those connections already exist through insights and work samples, so each fact is stored in one place.</p>
+    </div>
+    <div class="decision">
+      <h4>Work samples are a generalization</h4>
+      <p>Ad mockups and briefs or decks share a title, date and link, but only mockups have a platform and engagement numbers. The split is <em>disjoint</em> (never both) and <em>incomplete</em> (a media plan can still be stored as a plain work sample).</p>
+    </div>
+    <div class="decision">
+      <h4>Source type is an attribute, not a class</h4>
+      <p>Reddit threads, surveys, interviews, articles and reports all have the same attributes, so they're one <em>Finding</em> class with a source type and a primary-research flag.</p>
+    </div>
+  </div>
+
+  <h3>What's out of scope, and why</h3>
+  <table class="data scope">
+    <thead><tr><th>Left out</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Storing files</td><td>Decks, briefs, mockups and research docs stay where they were made (such as Google Drive). The database stores a link, which avoids storage cost.</td></tr>
+      <tr><td>Writing briefs, decks or posts</td><td>The system records finished work. It isn't a design or writing tool.</td></tr>
+      <tr><td>Pulling post numbers automatically, or tracking them over time</td><td>Views, likes, comments and shares are typed in once. Connecting to social platforms' APIs would be a separate project.</td></tr>
+      <tr><td>Running surveys or interviews</td><td>Their results come in as findings. The survey tool stays outside the system.</td></tr>
+      <tr><td>Feedback, job applications and awards</td><td>Viewers can only read case studies. Job trackers already handle applications.</td></tr>
+      <tr><td>Other strategists</td><td>Today the system serves only me, so I'm not a class. A team version is in the five-year outlook below.</td></tr>
+      <tr><td>Real client data</td><td>All names, brands and numbers are made-up sample data, so the work can be shown publicly.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ -->
+<section id="solution">
+  <h2>The solution</h2>
+
+  <h3>The database</h3>
+  <p>The design is implemented as PostgreSQL on Supabase, in its own <code>insight_bank</code> schema. One SQL script builds everything and loads sample data, and it can be run again at any time without errors.</p>
+
+  <div class="stats">
+    <div><span class="num">17</span><span class="lbl">tables</span></div>
+    <div><span class="num">3</span><span class="lbl">reporting views</span></div>
+    <div><span class="num">15</span><span class="lbl">indexes on filtered columns</span></div>
+    <div><span class="num">2</span><span class="lbl">user roles, enforced in the database</span></div>
+  </div>
+
+  <ul>
+    <li><strong>Tables.</strong> Each class in the diagram is a table. The three association classes (<code>evidence</code>, <code>insight_use</code>, <code>project_role</code>) use a two-column primary key, so each pair is recorded only once. The plain many-to-many between case studies and work samples is a link table.</li>
+    <li><strong>The generalization.</strong> <code>work_sample</code> is the parent table, and <code>ad_mockup</code> and <code>brief_or_deck</code> are child tables. A composite foreign key on <em>(id, sample type)</em> makes the database itself refuse a work sample that is both kinds.</li>
+    <li><strong>Constraints.</strong> Check constraints cover the allowed values (source types, stances, platforms, formats), end dates on or after start dates, and strength from 1 to 3. One rule says a mockup can have engagement numbers only if it was actually posted.</li>
+  </ul>
+
+  <h4>Reporting views</h4>
+  <table class="data">
+    <thead><tr><th>View</th><th>What it answers</th><th>Joins</th></tr></thead>
+    <tbody>
+      <tr><td><code>v_insight_report</code> <span class="tag">main report</span></td><td>For every insight: its audience, how many findings support or contradict it, the share from primary research, and how many projects considered and used it</td><td>insight, audience, evidence, finding, insight_use, project</td></tr>
+      <tr><td><code>v_post_performance</code></td><td>Views, likes, comments, shares and engagement rate for every posted mockup</td><td>ad_mockup, work_sample, project</td></tr>
+      <tr><td><code>v_portfolio_gallery</code></td><td>Each case study with its work samples, and where each piece was made (internship, course, competition or personal)</td><td>case_study, link table, work_sample, project, internship, course, competition</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Two roles, enforced by the database</h4>
+  <p>Logins use Supabase Auth. A sign-in hook puts each user's role (<em>Strategist</em> or <em>Viewer</em>) into their access token. PostgreSQL grants and row-level security then decide what each role can read or change. The app hides screens a Viewer can't use, but even if someone skipped the app, the database itself would refuse a Viewer's request for my research or insights.</p>
+
+  <h3>The application</h3>
+  <p>The app is a static website on GitHub Pages that talks directly to Supabase. I wrote detailed requirements (screens, roles, data rules and the rule that the database must not be changed) and built it with <strong>Claude Code</strong>, an AI coding assistant. Then I tested each screen with both logins and fixed what didn't work.</p>
+
+  <div class="screens">
+
+    <article class="screen">
+      <figure>
+        <img src="img/home-strategist.png" alt="Strategist home screen with counts: 15 insights, 38 findings, 27 projects, 10 case studies, and links to every screen" data-label="Home (Strategist)">
+      </figure>
+      <div>
+        <h4>Home, signed in as Strategist</h4>
+        <p class="who">Strategist</p>
+        <p>Everything starts at a sign-in screen, and no data loads until someone signs in. There's no sign-up link, because I create accounts myself. The Strategist's home shows live counts of insights, findings, projects and case studies, with links to every screen. The badge in the top right shows which role is signed in.</p>
+      </div>
+    </article>
+
+    <article class="screen">
+      <figure>
+        <img src="img/home-viewer.png" alt="Viewer home screen with only Home and Portfolio in the menu and a View the portfolio button" data-label="Home (Viewer)">
+      </figure>
+      <div>
+        <h4>Home, signed in as Viewer</h4>
+        <p class="who">Viewer · recruiters and hiring managers</p>
+        <p>Same app, different person. A Viewer's menu has only Home and Portfolio, and their home page is a short introduction with one button. The app never asks the database for my research or insights on their behalf, and the database would refuse if it did.</p>
+      </div>
+    </article>
+
+    <article class="screen">
+      <figure>
+        <img src="img/insight-bank.png" alt="Insight Bank screen with insight cards grouped by audience, a filter and a search box" data-label="Insight Bank">
+      </figure>
+      <div>
+        <h4>Insight Bank <span class="tag">quality view</span></h4>
+        <p class="who">Strategist · the main screen</p>
+        <p>Every insight from <code>v_insight_report</code>, grouped by audience. Each card shows the tension, the supporting and contradicting findings, the share of primary research, and "Used in N of M projects." A filter (All, Used, Never used) and a search box make it fast to check the bank before starting a new project, which is the habit the system is built around.</p>
+      </div>
+    </article>
+
+    <article class="screen">
+      <figure>
+        <img src="img/add-insight.png" alt="Add Insight form with statement, tension, date and audience fields, and findings grouped by research doc" data-label="Add Insight form">
+      </figure>
+      <div>
+        <h4>Add Insight <span class="tag">form</span></h4>
+        <p class="who">Strategist</p>
+        <p>Writing an insight and linking its evidence is my most common task. The form loads audiences into a dropdown and lists every finding under its research doc. I check the findings that apply and set each one's stance (supports or contradicts) and strength. Saving writes the insight and its evidence rows in one step. The same form opens in edit mode to change an insight or delete it.</p>
+      </div>
+    </article>
+
+    <article class="screen">
+      <figure>
+        <img src="img/dashboard.png" alt="Dashboard with summary tiles, top five insights, a bar chart of engagement by format, and a platform-by-format table" data-label="Dashboard">
+      </figure>
+      <div>
+        <h4>Dashboard <span class="tag">dashboard</span></h4>
+        <p class="who">Strategist</p>
+        <p>Two questions at a glance. <em>Is my bank working?</em> Tiles show total insights, how many have been used, and how many never have, plus my five most-used insights. <em>What's performing?</em> A bar chart of average engagement rate by format, and a table by platform and format with post counts, average views and average engagement.</p>
+      </div>
+    </article>
+
+    <article class="screen">
+      <figure>
+        <img src="img/portfolio.png" alt="Portfolio screen, signed in as Viewer, with case study cards listing their work samples and Open buttons" data-label="Portfolio">
+      </figure>
+      <div>
+        <h4>Portfolio <span class="tag">gallery</span></h4>
+        <p class="who">Both roles · the only screen a Viewer uses</p>
+        <p>One card per case study, with my role and the results, listing each work sample it draws on: its type, the project, where it was made, and an Open button for the file. This is the page a recruiter sees.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="insights">
+  <h2>Insights</h2>
+  <p>I connected a Google Colab notebook to the database with Python and asked the two questions from my domain analysis. The data is sample data: 20 posted mockups and 15 insights.</p>
+
+  <h3>1. Format drives engagement, not platform</h3>
+  <figure>
+    <img src="img/engagement-by-format.png" alt="Horizontal bar chart of average engagement rate by format: carousel 7.8%, video 5.0%, image 3.9%, story 2.2%">
+    <figcaption>Average engagement rate by format. Engagement rate = (likes + comments + shares) ÷ views.</figcaption>
+  </figure>
+  <p>A regression that looks at format and platform together explains about <strong>90%</strong> of the differences in engagement rate between posts.</p>
+  <ul>
+    <li><strong>Carousels win.</strong> With platform held constant, a carousel earns about <strong>2.4 percentage points</strong> more engagement than a video, a statistically significant difference.</li>
+    <li><strong>Stories and single images lag,</strong> at about 2.9 and 1.5 points below video.</li>
+    <li><strong>Platform barely matters once format is counted.</strong> TikTok gets far more views, but people engage at about the same rate as on Instagram. More views didn't mean a higher engagement rate.</li>
+  </ul>
+  <p class="callout"><strong>So what:</strong> when a post's goal is engagement, make it a carousel, and stop treating stories as a main format. TikTok is still worth it for reach.</p>
+
+  <h3>2. Better-evidenced insights? Not clear yet</h3>
+  <p>Insights with more supporting findings were used slightly more often, but the link is weak and not statistically significant, and the share of primary research made no difference. One pattern is worth watching: the three insights with a contradicting finding were used in about <strong>56%</strong> of the projects that considered them, compared with <strong>86%</strong> for the rest. Fifteen insights is too few to be sure. This is exactly the question the bank will be able to answer as it grows.</p>
+  <p class="small">Caveat: this is a small sample from one account, so the results point in a direction rather than prove it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="reflection">
+  <h2>Reflection</h2>
+
+  <h3>What I learned</h3>
+  <ul>
+    <li><strong>Modeling is mostly deciding what belongs on the relationship.</strong> My biggest breakthrough was seeing that stance and strength belong to the insight–finding pair, and that "used or not" belongs to the insight–project pair. Once those were association classes, the rest of the model fell into place.</li>
+    <li><strong>Security belongs in the database, not just the interface.</strong> Hiding a screen isn't protection. The roles only became real once the database itself refused requests.</li>
+    <li><strong>Good AI output starts with a precise spec.</strong> The clearer I was about screens, columns and rules (for example, "never change my database"), the less rework I had.</li>
+  </ul>
+
+  <h3>What was hard</h3>
+  <ul>
+    <li><strong>Silent empty results.</strong> At first the Strategist's home screen showed zeros with no error. Row-level security was turned on with no policies, so PostgreSQL returned nothing instead of saying "denied." Then rebuilding the schema wiped the permissions. The fix was to put the security rules into the main script so they're rebuilt every time it runs.</li>
+    <li><strong>Enforcing the generalization.</strong> Making the database itself guarantee that a work sample is a mockup <em>or</em> a brief, never both, took a composite foreign key I hadn't used before.</li>
+    <li><strong>Connecting Colab to Supabase.</strong> It took a different connection address (the session pooler), a specific database driver and a password reset before the notebook could read my data.</li>
+  </ul>
+
+  <h3>What I'd do next</h3>
+  <ul>
+    <li><strong>More forms.</strong> Today the app adds, edits and deletes insights. Next would be forms for research docs and findings, projects, recording insight use, and posts' numbers, so I'd never need to touch SQL.</li>
+    <li><strong>Reuse reasons.</strong> A report of the most common reasons an insight wasn't used.</li>
+    <li><strong>Real data.</strong> Load my actual past projects (with client details kept out) so the evidence question can actually be answered.</li>
+    <li><strong>The five-year view.</strong> At an agency, a team of strategists could share one bank, with access by client, and post metrics imported automatically from social platforms.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap footer">
+  <p>Madelyn Neff · Advertising strategy, BYU · All data in this project is made-up sample data.</p>
+</footer>
+
+<script>
+  // If a screenshot hasn't been added yet, show a labeled placeholder instead of a broken image.
+  function toPlaceholder(img) {
+    const ph = document.createElement('div');
+    ph.className = 'placeholder';
+    ph.textContent = 'Screenshot: ' + img.dataset.label;
+    img.replaceWith(ph);
+  }
+  document.querySelectorAll('.screen img').forEach(img => {
+    if (img.complete && img.naturalWidth === 0) toPlaceholder(img);
+    else img.addEventListener('error', () => toPlaceholder(img), { once: true });
+  });
+</script>
+</body>
+</html>
