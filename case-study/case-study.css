@@ -121,3 +121,6 @@ figure.wide { margin-left: -40px; margin-right: -40px; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: var(--muted); }
   .cta a::after { content: ""; }
 }
+
+ol.flow { padding-left: 22px; }
+ol.flow li { margin-bottom: 6px; }

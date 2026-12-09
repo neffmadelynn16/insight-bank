@@ -77,8 +77,19 @@
 
   <figure class="wide">
     <a href="img/class-diagram.png"><img src="img/class-diagram.png" alt="UML domain class diagram with 16 classes in three color groups: projects and where they happen (Internship, Course, Competition, Project, Teammate, ProjectRole), the insight bank (Audience, Insight, Evidence, Finding, ResearchDoc, InsightUse), and the portfolio (Case Study, WorkSample, AdMockUp, BriefOrDeck)."></a>
-    <figcaption>Domain class diagram: 16 classes, including 3 association classes and a generalization. Colors group the classes into projects, the insight bank and the portfolio. Click to enlarge.</figcaption>
+    <figcaption>Domain class diagram: 16 classes, including 3 association classes and a generalization. Colors group the classes into projects, the insight bank and the portfolio. Click to enlarge, or <a href="domain-description.pdf">read the full domain description (PDF)</a> with every class, attribute and multiplicity explained.</figcaption>
   </figure>
+
+  <h3>How the work flows</h3>
+  <ol class="flow">
+    <li><strong>Set up the context.</strong> Log each internship, course and competition with its own details (supervisor, professor, sponsor brand).</li>
+    <li><strong>Start a project.</strong> Record its client, objective and dates, link it to where it happened, and add teammates with their role and contribution.</li>
+    <li><strong>Capture research.</strong> Log a research doc, then pull out its findings, each with a source type and whether it's primary research.</li>
+    <li><strong>Write insights.</strong> Write the statement and tension, name the audience, and link the findings that support or contradict it, and how strongly.</li>
+    <li><strong>Use insights in projects.</strong> On a new project, search the bank first, and record whether each insight considered was used, and why.</li>
+    <li><strong>Save work samples.</strong> Add the mockups and briefs or decks a project produced, with post numbers for mockups that were actually posted.</li>
+    <li><strong>Build case studies.</strong> Choose the work samples a case study draws on, and write up my role and the results.</li>
+  </ol>
 
   <h3>Key design decisions</h3>
   <div class="decisions">
@@ -117,10 +128,18 @@
       <tr><td>Pulling post numbers automatically, or tracking them over time</td><td>Views, likes, comments and shares are typed in once. Connecting to social platforms' APIs would be a separate project.</td></tr>
       <tr><td>Running surveys or interviews</td><td>Their results come in as findings. The survey tool stays outside the system.</td></tr>
       <tr><td>Feedback, job applications and awards</td><td>Viewers can only read case studies. Job trackers already handle applications.</td></tr>
-      <tr><td>Other strategists</td><td>Today the system serves only me, so I'm not a class. A team version is in the five-year outlook below.</td></tr>
+      <tr><td>Other strategists</td><td>Today the system serves only me, so I'm not a class. A team version is part of the five-year outlook below.</td></tr>
       <tr><td>Real client data</td><td>All names, brands and numbers are made-up sample data, so the work can be shown publicly.</td></tr>
     </tbody>
   </table>
+
+  <h3>Five-year outlook</h3>
+  <ul>
+    <li><strong>From just me to a strategy team.</strong> At an agency, many strategists would share one insight bank. That adds a Strategist class and access by client.</li>
+    <li><strong>Learning across projects.</strong> Years of decisions about which insights were used would show which kinds of evidence and insight tend to win.</li>
+    <li><strong>Live social numbers.</strong> Post metrics could be imported from the platforms and tracked over time instead of typed in once.</li>
+    <li><strong>Smarter capture.</strong> The system could suggest findings from a new research doc, or existing insights that a new finding supports.</li>
+  </ul>
 </section>
 
 <!-- ============================================================ -->
